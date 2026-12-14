@@ -1,4 +1,4 @@
-<a class="back" href="/barista">← Panel</a>
+<a class="back" href="/barista"><span class="back-arrow" aria-hidden="true">←</span> Panel</a>
 
 <section class="card">
     <h1>Equipo</h1>

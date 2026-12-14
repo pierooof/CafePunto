@@ -1,5 +1,5 @@
 <section class="card">
-    <a class="back" href="/barista">← Panel</a>
+    <a class="back" href="/barista"><span class="back-arrow" aria-hidden="true">←</span> Panel</a>
     <h1>Resultados</h1>
     <form method="get" action="/barista/search" class="search" role="search">
         <input type="search" name="q" value="<?= e($query) ?>" placeholder="Teléfono o nombre" aria-label="Teléfono o nombre del cliente" required minlength="2">

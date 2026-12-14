@@ -8,6 +8,7 @@
     --caramel: #c8803a;
     --caramel-dark: #96561a;   /* texto/enlaces sobre crema: >= 5:1 */
     --caramel-hover: #d98f45;
+    --link: var(--caramel-dark);
     --on-caramel: #3b2314;     /* texto sobre relleno caramelo: >= 4.5:1 */
     --on-berry: #fff;
     --espresso: #3b2314;
@@ -42,6 +43,7 @@
     --caramel: #dc9347;
     --caramel-dark: #b8742f;
     --caramel-hover: #eaa65e;
+    --link: #e0a35f;           /* enlaces sobre fondo oscuro: >= 7:1 */
     --on-caramel: #2a170a;
     --on-berry: #2a0f0a;
     --espresso: #f4e7d4;
@@ -87,7 +89,7 @@ h1 { font-size: clamp(1.85rem, 1.4rem + 1.6vw, 2.5rem); }
 h2 { font-size: 1.3rem; }
 h3 { font-size: 1.1rem; }
 p { margin: 0 0 1em; }
-a { color: var(--caramel-dark); text-underline-offset: 3px; text-decoration-thickness: 1px; transition: text-decoration-thickness .15s, color .15s; }
+a { color: var(--link); text-underline-offset: 3px; text-decoration-thickness: 1px; transition: text-decoration-thickness .15s, color .15s; }
 a:hover { text-decoration-thickness: 3px; }
 code { background: var(--latte); padding: .1em .45em; border-radius: 6px; font-size: .9em; }
 
@@ -136,7 +138,18 @@ main:focus { outline: none; }
     margin-bottom: 1rem;
 }
 
-.back { display: inline-block; margin-bottom: .75rem; font-weight: 700; text-decoration: none; }
+/* «← Panel»: píldora que se ilumina y empuja la flecha hacia atrás al pasar el ratón. */
+.back {
+    display: flex; width: fit-content; align-self: flex-start; justify-self: start; align-items: center; gap: .4rem;
+    margin: 0 0 .75rem -.7rem; padding: .35rem .9rem .35rem .7rem;
+    font-weight: 700; text-decoration: none; border-radius: 999px;
+    transition: background-color .2s, color .2s, box-shadow .2s, transform .15s;
+}
+.back-arrow { display: inline-block; transition: transform .25s cubic-bezier(.2, .9, .2, 1); }
+.back:hover { color: var(--espresso); background: var(--latte); box-shadow: inset 0 0 0 1px var(--rule); }
+.back:hover .back-arrow { transform: translateX(-4px); }
+.back:active { transform: scale(.96); }
+.back:focus-visible { outline: 3px solid rgb(200 128 58 / 55%); outline-offset: 2px; }
 
 /* ---- Botón de tema (sol <-> luna) ---------------------------------------- */
 
@@ -252,6 +265,7 @@ input:focus { border-color: var(--caramel); outline: none; }
 
 .auth { margin-top: .5rem; }
 .demo { background: var(--latte); border-style: dashed; }
+.demo .eyebrow { color: var(--espresso-soft); }  /* mocha sobre latte daba 4.2:1 */
 .demo dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: .3rem .8rem; }
 .demo dt { font-weight: 800; }
 .demo dd { margin: 0; }

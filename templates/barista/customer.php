@@ -5,7 +5,7 @@ $action = '/barista/customers/' . (int) $customer['id'];
 ?>
 <div class="cols">
 <div class="col">
-<a class="back" href="/barista">← Panel</a>
+<a class="back" href="/barista"><span class="back-arrow" aria-hidden="true">←</span> Panel</a>
 
 <section class="card ticket">
     <div class="ticket-head">

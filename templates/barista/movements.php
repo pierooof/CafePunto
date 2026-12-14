@@ -2,7 +2,7 @@
 /** @var list<array<string, mixed>> $rows  @var list<array<string, mixed>> $team  @var ?int $staff  @var int $page  @var bool $hasNext */
 $query = fn (array $extra) => '?' . http_build_query(array_filter($extra + ['staff' => $staff, 'page' => $page], static fn ($v) => $v !== null && $v !== '' && $v !== 1));
 ?>
-<a class="back" href="/barista">← Panel</a>
+<a class="back" href="/barista"><span class="back-arrow" aria-hidden="true">←</span> Panel</a>
 
 <section class="card">
     <h1>Movimientos</h1>
