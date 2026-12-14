@@ -3,6 +3,8 @@ $count = (int) $customer['stamps'];
 $missing = $goal - $count;
 $action = '/barista/customers/' . (int) $customer['id'];
 ?>
+<div class="cols">
+<div class="col">
 <a class="back" href="/barista">← Panel</a>
 
 <section class="card ticket">
@@ -15,6 +17,8 @@ $action = '/barista/customers/' . (int) $customer['id'];
     </div>
 
     <?php require __DIR__ . '/../partials/stamps.php'; ?>
+
+    <div class="perforation" aria-hidden="true"></div>
 
     <?php if ($missing <= 0): ?>
         <form method="post" action="<?= e($action) ?>/redeem" class="actions-bar" data-inplace>
@@ -42,7 +46,9 @@ $action = '/barista/customers/' . (int) $customer['id'];
         </form>
     <?php endif; ?>
 </section>
+</div>
 
+<div class="col">
 <?php require __DIR__ . '/../partials/history.php'; ?>
 
 <section class="card">
@@ -53,3 +59,5 @@ $action = '/barista/customers/' . (int) $customer['id'];
         <button class="btn btn-outline btn-sm" type="submit">Restablecer contraseña</button>
     </form>
 </section>
+</div>
+</div>

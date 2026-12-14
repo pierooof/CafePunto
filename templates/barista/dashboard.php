@@ -1,9 +1,12 @@
+<div class="cols dash">
+<div class="col">
 <section class="finder card">
     <h1>Buscar cliente</h1>
     <form method="get" action="/barista/search" class="search" role="search">
-        <input type="search" name="q" placeholder="Teléfono o nombre" inputmode="search" autocomplete="off" aria-label="Teléfono o nombre del cliente" required minlength="2" autofocus>
+        <input type="search" name="q" placeholder="Teléfono o nombre" inputmode="search" autocomplete="off" aria-label="Teléfono o nombre del cliente" aria-controls="live-results" required minlength="2" autofocus>
         <button class="btn btn-primary" type="submit"><svg width="20" height="20" aria-hidden="true"><use href="#i-search"/></svg><span>Buscar</span></button>
     </form>
+    <ul class="rank results live-results" id="live-results" aria-label="Coincidencias" hidden></ul>
     <button class="btn btn-outline btn-block" type="button" id="scan-open" hidden>
         <svg width="20" height="20" aria-hidden="true"><use href="#i-scan"/></svg> Escanear QR
     </button>
@@ -12,23 +15,40 @@
 <div class="scanner" id="scanner" hidden>
     <video id="scan-video" playsinline muted></video>
     <div class="scan-frame" aria-hidden="true"></div>
-    <p class="scan-hint" id="scan-hint">Apunta al QR del cliente</p>
-    <button class="btn btn-light" type="button" id="scan-close">Cerrar</button>
+    <p class="scan-hint" id="scan-hint" role="status">Apunta al QR del cliente</p>
+    <div class="scan-actions">
+        <button class="btn btn-ghost" type="button" id="scan-torch" aria-pressed="false" hidden>Linterna</button>
+        <button class="btn btn-light" type="button" id="scan-close">Cerrar</button>
+    </div>
 </div>
 
+<?php if ($isAdmin): ?>
+    <div class="d-admin">
+        <a class="btn btn-outline btn-block team-link" href="/barista/team">Gestionar equipo</a>
+        <a class="btn btn-outline btn-block team-link" href="/barista/movements">Movimientos</a>
+    </div>
+<?php endif; ?>
+</div>
+
+<div class="col">
 <section class="stats" aria-label="Estadísticas">
     <article class="stat">
-        <span class="stat-n"><?= e($stampsToday) ?></span>
+        <span class="stat-n" data-count><?= e($stampsToday) ?></span>
         <span class="stat-l">Sellos hoy</span>
     </article>
     <article class="stat">
-        <span class="stat-n"><?= e($redeemsMonth) ?></span>
+        <span class="stat-n" data-count><?= e($redeemsMonth) ?></span>
         <span class="stat-l">Canjes este mes</span>
     </article>
     <article class="stat">
-        <span class="stat-n"><?= e($customers) ?></span>
+        <span class="stat-n" data-count><?= e($customers) ?></span>
         <span class="stat-l">Clientes</span>
     </article>
+</section>
+
+<section class="card">
+    <h2>Sellos, últimos 7 días</h2>
+    <?php require __DIR__ . '/../partials/spark.php'; ?>
 </section>
 
 <section class="card">
@@ -49,8 +69,5 @@
         </ol>
     <?php endif; ?>
 </section>
-
-<?php if ($isAdmin): ?>
-    <a class="btn btn-outline btn-block team-link" href="/barista/team">Gestionar equipo</a>
-    <a class="btn btn-outline btn-block team-link" href="/barista/movements">Movimientos</a>
-<?php endif; ?>
+</div>
+</div>

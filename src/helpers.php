@@ -35,6 +35,22 @@ function phone_fmt(string $phone): string
     return preg_match('/^\d{9}$/', $national) === 1 ? trim(chunk_split($national, 3, ' ')) : $phone;
 }
 
+/** "2026-10-18 17:05:00" -> "18 oct" */
+function date_short(string $datetime): string
+{
+    static $months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    $t = strtotime($datetime);
+    return date('j', $t) . ' ' . $months[(int) date('n', $t) - 1];
+}
+
+/** "2026-10-18 17:05:00" -> "octubre 2026" */
+function month_es(string $datetime): string
+{
+    static $months = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+    $t = strtotime($datetime);
+    return $months[(int) date('n', $t) - 1] . ' ' . date('Y', $t);
+}
+
 /** "2026-10-18 17:05:00" -> "18 oct 2026, 17:05" */
 function date_es(string $datetime): string
 {

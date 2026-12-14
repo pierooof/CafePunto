@@ -56,7 +56,9 @@ Todas en formato móvil (390 px), que es el uso real detrás de la barra.
 - **Modo claro y oscuro** con un botón sol/luna animado; respeta el tema del sistema y recuerda tu elección.
 - **Mostrar/ocultar contraseña** en todos los formularios para evitar erratas en el móvil.
 - **Instalable** como app (manifest + iconos): «Añadir a la pantalla de inicio» en Android y iOS.
-- Diseño cálido de cafetería, pensado para usarse con una mano en el móvil detrás de la barra.
+- Diseño de tinta y papel: la tarjeta es un boleto de cartulina con perforación y los sellos son marcas de tinta con la fecha real de cada visita; el panel del barista pasa a dos columnas en tablet y escritorio (gráfico de 7 días, búsqueda mientras se escribe, escáner con linterna). Pensado para usarse con una mano en el móvil detrás de la barra.
+
+> Las capturas de arriba son del diseño anterior y están pendientes de actualizar.
 
 ## Stack
 

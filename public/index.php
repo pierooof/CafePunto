@@ -10,6 +10,7 @@ use App\Controllers\HealthController;
 use App\Controllers\IconController;
 use App\Controllers\MovementsController;
 use App\Controllers\PageController;
+use App\Controllers\SeoController;
 use App\Controllers\TeamController;
 use App\Core\App;
 use App\Core\Request;
@@ -27,6 +28,8 @@ require dirname(__DIR__) . '/src/bootstrap.php';
 
 $router = new Router();
 $router->get('/health', [HealthController::class, 'show'], 'open');
+$router->get('/robots.txt', [SeoController::class, 'robots'], 'open');
+$router->get('/sitemap.xml', [SeoController::class, 'sitemap'], 'open');
 $router->get('/touch-icon', [IconController::class, 'touchIcon'], 'open');
 
 $router->get('/', [AuthController::class, 'home']);

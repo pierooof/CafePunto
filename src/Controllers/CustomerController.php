@@ -27,6 +27,7 @@ final class CustomerController
             'goal' => StampRules::GOAL,
             'qr' => QrService::svgDataUri(Url::to('/c/' . $user['qr_token'])),
             'history' => (new StampLog(Database::connect()))->history((int) $user['id']),
+            'dates' => (new StampLog(Database::connect()))->cardDates((int) $user['id']),
             'version' => $this->version($user),
             'scripts' => ['live.js'],
         ]);

@@ -5,7 +5,10 @@
         <p class="muted">Todavía no hay movimientos.</p>
     <?php else: ?>
         <ul class="log">
-            <?php foreach ($history as $row): ?>
+            <?php $month = null; foreach ($history as $row): ?>
+                <?php if (substr($row['created_at'], 0, 7) !== $month): $month = substr($row['created_at'], 0, 7); ?>
+                    <li class="log-month"><?= e(month_es($row['created_at'])) ?></li>
+                <?php endif; ?>
                 <li class="log-row log-<?= e($row['type']) ?><?= $row['voided_at'] ? ' log-void' : '' ?>">
                     <span class="log-dot" aria-hidden="true"></span>
                     <div>

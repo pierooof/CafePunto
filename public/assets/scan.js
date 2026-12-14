@@ -6,6 +6,8 @@
     const panel = document.getElementById('scanner');
     const video = document.getElementById('scan-video');
     const hint = document.getElementById('scan-hint');
+    const frame = document.querySelector('.scan-frame');
+    const torchBtn = document.getElementById('scan-torch');
     if (!openBtn || !navigator.mediaDevices?.getUserMedia) return;
 
     openBtn.hidden = false;
@@ -37,6 +39,9 @@
         stream?.getTracks().forEach((t) => t.stop());
         stream = null;
         panel.hidden = true;
+        frame.classList.remove('is-found');
+        torchBtn.hidden = true;
+        torchBtn.setAttribute('aria-pressed', 'false');
     };
 
     const found = (text) => {
@@ -45,8 +50,12 @@
             hint.textContent = 'Ese QR no es de CaféPunto';
             return false;
         }
-        stop();
-        window.location.href = path;
+        // Destello verde y vibración antes de entrar en la ficha.
+        running = false;
+        frame.classList.add('is-found');
+        hint.textContent = 'Cliente encontrado';
+        navigator.vibrate?.(40);
+        setTimeout(() => { stop(); window.location.href = path; }, 280);
         return true;
     };
 
@@ -59,6 +68,9 @@
             hint.textContent = 'No se pudo acceder a la cámara';
             return;
         }
+        // Linterna, si la cámara la tiene (cafeterías con poca luz).
+        const track = stream.getVideoTracks()[0];
+        if (track?.getCapabilities?.().torch) torchBtn.hidden = false;
         video.srcObject = stream;
         await video.play();
         running = true;
@@ -94,6 +106,13 @@
         tick();
     }
 
+    torchBtn.addEventListener('click', async () => {
+        const on = torchBtn.getAttribute('aria-pressed') !== 'true';
+        try {
+            await stream?.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: on }] });
+            torchBtn.setAttribute('aria-pressed', String(on));
+        } catch { /* la cámara no la admite ahora */ }
+    });
     openBtn.addEventListener('click', start);
     closeBtn.addEventListener('click', stop);
     document.addEventListener('keydown', (e) => e.key === 'Escape' && stop());

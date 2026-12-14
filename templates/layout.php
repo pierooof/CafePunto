@@ -2,6 +2,7 @@
 /** @var string $content */
 use App\Core\Auth;
 use App\Core\Session;
+use App\Core\Url;
 
 $user = Auth::user();
 $flash = Session::pullFlash();
@@ -15,12 +16,22 @@ $flash = Session::pullFlash();
     <script src="<?= e(asset('theme.js')) ?>"></script>
     <title><?= e($title ?? 'CaféPunto') ?> · CaféPunto</title>
     <meta name="description" content="Tarjeta de fidelización digital para cafeterías: suma sellos y canjea tu bebida gratis.">
+    <?php if ($user !== null || isset($code)): ?>
+        <meta name="robots" content="noindex">
+    <?php else: $canonical = Url::to((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH)); ?>
+        <link rel="canonical" href="<?= e($canonical) ?>">
+        <meta property="og:url" content="<?= e($canonical) ?>">
+    <?php endif; ?>
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="CaféPunto">
     <meta property="og:locale" content="es_ES">
     <meta property="og:title" content="<?= e($title ?? 'CaféPunto') ?> · CaféPunto">
     <meta property="og:description" content="Tarjeta de fidelización digital para cafeterías: suma sellos y canjea tu bebida gratis.">
-    <meta name="twitter:card" content="summary">
+    <meta property="og:image" content="<?= e(Url::to('/assets/og.jpg')) ?>">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Tarjeta CaféPunto con siete sellos de tinta y un QR">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32-v2.png">
@@ -32,19 +43,23 @@ $flash = Session::pullFlash();
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito:wght@400;600;700;800&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,500..800,0..100;1,9..144,500..800,0..100&family=Nunito:wght@400;600;700;800&display=swap">
     <link rel="stylesheet" href="<?= e(asset('app.css')) ?>">
 </head>
 <body>
 <a class="skip" href="#main">Saltar al contenido</a>
 <svg class="sprite" aria-hidden="true" focusable="false">
+    <filter id="ink" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency=".07" numOctaves="2" seed="4" result="n"/>
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
     <symbol id="i-bean" viewBox="0 0 24 24">
         <ellipse cx="12" cy="12" rx="6.5" ry="10" transform="rotate(28 12 12)" fill="currentColor"/>
         <path class="bean-line" d="M9 4.5c4.5 3 2.5 6.5 3.5 8.5s2 4 2.5 6" fill="none" stroke-width="1.6" stroke-linecap="round"/>
     </symbol>
     <symbol id="i-cup" viewBox="0 0 24 24">
         <path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Zm13 1h1.5a2.5 2.5 0 0 1 0 5H17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M8 3.5c-1 1 1 1.8 0 3m4-3c-1 1 1 1.8 0 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        <path class="steam" d="M8 3.5c-1 1 1 1.8 0 3m4-3c-1 1 1 1.8 0 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
     </symbol>
     <symbol id="i-scan" viewBox="0 0 24 24">
         <path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M7 12h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
@@ -91,7 +106,7 @@ $flash = Session::pullFlash();
     </div>
 </header>
 
-<main class="wrap" id="main" tabindex="-1">
+<main class="wrap<?= !empty($wide) ? ' wrap-wide' : '' ?>" id="main" tabindex="-1">
     <?php foreach ($flash as $f): ?>
         <div class="flash flash-<?= e($f['type']) ?>" role="status"><?= e($f['message']) ?></div>
     <?php endforeach; ?>

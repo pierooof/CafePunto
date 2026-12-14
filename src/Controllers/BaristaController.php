@@ -29,10 +29,12 @@ final class BaristaController
         return View::page('barista/dashboard', [
             'title' => 'Panel',
             'isAdmin' => $this->isAdmin(),
-            'scripts' => ['scan.js'],
+            'scripts' => ['scan.js', 'search.js'],
             'stampsToday' => $log->stampsSince($now->setTime(0, 0)),
             'redeemsMonth' => $log->redeemsSince($now->modify('first day of this month')->setTime(0, 0)),
             'customers' => $log->customerCount(),
+            'perDay' => $log->stampsPerDay($now),
+            'wide' => true,
             'top' => $log->topCustomers(5),
         ]);
     }
@@ -44,6 +46,15 @@ final class BaristaController
             ? (new UserRepository(Database::connect()))->searchCustomers($query)
             : [];
 
+        // Búsqueda incremental del panel (search.js).
+        if ($request->input('format') === 'json') {
+            return Response::json(['results' => array_map(static fn (array $r): array => [
+                'id' => (int) $r['id'],
+                'name' => $r['name'],
+                'phone' => phone_fmt($r['phone']),
+                'stamps' => (int) $r['stamps'],
+            ], array_slice($results, 0, 8))]);
+        }
         if (count($results) === 1) {
             return Response::redirect('/barista/customers/' . $results[0]['id']);
         }
@@ -65,6 +76,8 @@ final class BaristaController
             'customer' => $customer,
             'goal' => StampRules::GOAL,
             'history' => (new StampLog(Database::connect()))->history((int) $customer['id']),
+            'dates' => (new StampLog(Database::connect()))->cardDates((int) $customer['id']),
+            'wide' => true,
             'undo' => (new LoyaltyService(Database::connect()))->undoable((int) $customer['id'], (int) Auth::user()['id'], $this->isAdmin()),
             'scripts' => ['live.js'],
         ]);

@@ -12,7 +12,9 @@ use App\Core\Request;
 use App\Core\Response;
 use App\Core\View;
 use App\Models\UserRepository;
+use App\Core\Url;
 use App\Services\LoginThrottle;
+use App\Services\QrService;
 use PDOException;
 
 final class AuthController
@@ -20,7 +22,7 @@ final class AuthController
     public function home(Request $request, array $params): Response
     {
         $user = Auth::user();
-        return $user !== null ? Response::redirect(Auth::home($user)) : View::page('home', ['title' => 'Tu tarjeta de sellos', 'deleted' => ($request->query['cuenta'] ?? '') === 'borrada']);
+        return $user !== null ? Response::redirect(Auth::home($user)) : View::page('home', ['title' => 'Tu tarjeta de sellos', 'wide' => true, 'qr' => QrService::svgDataUri(Url::to('/register')), 'deleted' => ($request->query['cuenta'] ?? '') === 'borrada']);
     }
 
     public function showLogin(Request $request, array $params): Response

@@ -28,3 +28,19 @@ document.addEventListener('submit', async (e) => {
     e.preventDefault();
     try { await caches.delete('cafepunto-card-v1'); } finally { form.submit(); }
 });
+
+// Cifras del panel: cuentan hasta su valor una sola vez (sin animación si se prefiere menos movimiento).
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('[data-count]').forEach((el) => {
+        const to = parseInt(el.textContent, 10);
+        if (!(to > 0)) return;
+        const start = performance.now();
+        const step = (now) => {
+            const t = Math.min(1, (now - start) / 700);
+            el.textContent = String(Math.round(to * (1 - (1 - t) ** 3)));
+            if (t < 1) requestAnimationFrame(step);
+        };
+        el.textContent = '0';
+        requestAnimationFrame(step);
+    });
+}

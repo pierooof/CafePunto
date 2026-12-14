@@ -22,10 +22,24 @@
     document.addEventListener('DOMContentLoaded', () => apply(root.dataset.theme));
 
     document.addEventListener('click', (e) => {
-        if (!e.target.closest('[data-theme-toggle]')) return;
+        const btn = e.target.closest('[data-theme-toggle]');
+        if (!btn) return;
         const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
         try { localStorage.setItem(KEY, next); } catch { /* modo privado: solo dura la página */ }
-        apply(next);
+
+        // El tema nuevo se abre como un círculo desde el botón (si el navegador lo permite).
+        if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return apply(next);
+        const { left, top, width, height } = btn.getBoundingClientRect();
+        const x = left + width / 2;
+        const y = top + height / 2;
+        const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        root.classList.add('theme-vt');
+        const transition = document.startViewTransition(() => apply(next));
+        transition.ready.then(() => root.animate(
+            { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+            { duration: 550, easing: 'cubic-bezier(.2, .9, .2, 1)', pseudoElement: '::view-transition-new(root)' },
+        ));
+        transition.finished.finally(() => root.classList.remove('theme-vt'));
     });
 
     systemDark.addEventListener('change', (e) => {

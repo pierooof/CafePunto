@@ -22,13 +22,15 @@ $missing = $goal - $count;
             Te <?= $missing === 1 ? 'falta' : 'faltan' ?> <strong><?= e($missing) ?></strong> <?= $missing === 1 ? 'sello' : 'sellos' ?> para tu bebida gratis.
         <?php endif; ?>
     </p>
-</section>
 
-<section class="card qr-card">
-    <h2>Tu código QR</h2>
-    <p class="muted">Enséñalo en la barra para que el barista te sume sellos.</p>
-    <img class="qr" src="<?= e($qr) ?>" width="220" height="220" alt="Código QR personal de <?= e($customer['name']) ?>">
-    <p class="phone"><?= e(phone_fmt($customer['phone'])) ?></p>
+    <div class="perforation" aria-hidden="true"></div>
+
+    <div class="stub">
+        <h2 class="stub-title">Tu código QR</h2>
+        <img class="qr" src="<?= e($qr) ?>" width="220" height="220" alt="Código QR personal de <?= e($customer['name']) ?>">
+        <p class="phone"><?= e(phone_fmt($customer['phone'])) ?></p>
+        <p class="muted small">Enséñalo en la barra para que el barista te sume sellos.</p>
+    </div>
 </section>
 
 <?php require __DIR__ . '/../partials/history.php'; ?>

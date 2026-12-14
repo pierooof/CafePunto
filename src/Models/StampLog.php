@@ -28,6 +28,53 @@ final class StampLog
     }
 
     /**
+     * Día de cada sello de la tarjeta actual (los posteriores al último canje), en orden.
+     * Un movimiento de +3 cuenta como tres sellos del mismo día.
+     *
+     * @return list<string> fechas "Y-m-d H:i:s"
+     */
+    public function cardDates(int $customerId): array
+    {
+        $stmt = $this->pdo->prepare(
+            "SELECT amount, created_at FROM stamp_log
+             WHERE customer_id = ? AND type = 'stamp' AND voided_at IS NULL
+               AND id > COALESCE((SELECT MAX(id) FROM stamp_log WHERE customer_id = ? AND type = 'redeem' AND voided_at IS NULL), 0)
+             ORDER BY id"
+        );
+        $stmt->execute([$customerId, $customerId]);
+        $dates = [];
+        foreach ($stmt->fetchAll() as $row) {
+            for ($i = 0; $i < (int) $row['amount']; $i++) {
+                $dates[] = $row['created_at'];
+            }
+        }
+        return $dates;
+    }
+
+    /**
+     * Sellos entregados cada uno de los últimos $days días (hoy incluido), del más antiguo a hoy.
+     *
+     * @return list<array{date: string, n: int}>
+     */
+    public function stampsPerDay(DateTimeImmutable $today, int $days = 7): array
+    {
+        $first = $today->modify('-' . ($days - 1) . ' days')->setTime(0, 0);
+        $stmt = $this->pdo->prepare(
+            "SELECT DATE(created_at) AS d, SUM(amount) AS n FROM stamp_log
+             WHERE type = 'stamp' AND voided_at IS NULL AND created_at >= ? GROUP BY d"
+        );
+        $stmt->execute([$first->format('Y-m-d H:i:s')]);
+        $byDay = array_column($stmt->fetchAll(), 'n', 'd');
+
+        $out = [];
+        for ($i = 0; $i < $days; $i++) {
+            $date = $first->modify("+$i days")->format('Y-m-d');
+            $out[] = ['date' => $date, 'n' => (int) ($byDay[$date] ?? 0)];
+        }
+        return $out;
+    }
+
+    /**
      * Todos los movimientos (del barista indicado o de todos), del más reciente al más antiguo.
      *
      * @return list<array<string, mixed>>
