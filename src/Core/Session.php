@@ -22,8 +22,8 @@ final class Session
             'httponly' => true,
             'samesite' => 'Lax',
         ]);
-        // ponytail: sesiones en ficheros del contenedor; se pierden al redesplegar.
-        // Para persistirlas, un handler en MySQL.
+        // Sesiones en MySQL (tabla sessions): no se pierden al redesplegar.
+        session_set_save_handler(new DbSessionHandler(Database::connect(), self::LIFETIME), true);
         session_start();
     }
 

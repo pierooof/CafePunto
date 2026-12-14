@@ -84,7 +84,7 @@ $flash = Session::pullFlash();
         <?php if ($user): ?>
             <form method="post" action="/logout" class="topbar-user">
                 <?= csrf_field() ?>
-                <span class="who"><?= e(explode(' ', (string) $user['name'])[0]) ?></span>
+                <a class="who" href="/account" title="Mi cuenta"><?= e(explode(' ', (string) $user['name'])[0]) ?></a>
                 <button class="btn btn-ghost btn-sm" type="submit">Salir</button>
             </form>
         <?php endif; ?>
@@ -98,7 +98,10 @@ $flash = Session::pullFlash();
     <?= $content ?>
 </main>
 
-<footer class="foot">Hecho con ☕ por <a href="https://pierooof.dev" rel="noopener">pierooof.dev</a></footer>
+<footer class="foot">
+    Hecho con <svg class="foot-cup" width="16" height="16" aria-label="café"><use href="#i-cup"/></svg> por <a href="https://pierooof.dev" rel="noopener">pierooof.dev</a>
+    · <a href="/privacidad">Privacidad</a>
+</footer>
 
 <script src="<?= e(asset('app.js')) ?>" defer></script>
 <?php foreach ($scripts ?? [] as $script): ?>

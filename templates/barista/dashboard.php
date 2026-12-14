@@ -52,4 +52,5 @@
 
 <?php if ($isAdmin): ?>
     <a class="btn btn-outline btn-block team-link" href="/barista/team">Gestionar equipo</a>
+    <a class="btn btn-outline btn-block team-link" href="/barista/movements">Movimientos</a>
 <?php endif; ?>

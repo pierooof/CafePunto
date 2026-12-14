@@ -16,10 +16,16 @@
                     <?php if ((int) $member['id'] === $me): ?><span class="badge badge-soft">Tú</span><?php endif; ?>
                 </div>
                 <?php if ((int) $member['id'] !== $me): ?>
-                    <form method="post" action="/barista/team/<?= (int) $member['id'] ?>/delete" data-confirm="¿Eliminar a <?= e($member['name']) ?> del equipo? Perderá el acceso al panel.">
-                        <?= csrf_field() ?>
-                        <button class="btn btn-danger btn-sm" type="submit">Eliminar</button>
-                    </form>
+                    <div class="team-actions">
+                        <form method="post" action="/barista/team/<?= (int) $member['id'] ?>/password" data-confirm="¿Generar una contraseña temporal para <?= e($member['name']) ?>? La actual dejará de valer.">
+                            <?= csrf_field() ?>
+                            <button class="btn btn-outline btn-sm" type="submit">Restablecer</button>
+                        </form>
+                        <form method="post" action="/barista/team/<?= (int) $member['id'] ?>/delete" data-confirm="¿Eliminar a <?= e($member['name']) ?> del equipo? Perderá el acceso al panel.">
+                            <?= csrf_field() ?>
+                            <button class="btn btn-danger btn-sm" type="submit">Eliminar</button>
+                        </form>
+                    </div>
                 <?php endif; ?>
             </li>
         <?php endforeach; ?>

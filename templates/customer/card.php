@@ -2,6 +2,8 @@
 $count = (int) $customer['stamps'];
 $missing = $goal - $count;
 ?>
+<p class="offline" role="status">Sin conexión: te enseñamos tu última tarjeta guardada.</p>
+
 <section class="card ticket" data-live="<?= e($version) ?>">
     <div class="ticket-head">
         <div>

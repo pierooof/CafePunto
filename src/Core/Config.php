@@ -95,6 +95,13 @@ final class Config
         return new DateTimeImmutable('now', new DateTimeZone(self::timezone()));
     }
 
+    /** Entero de configuración; vacío o no numérico cuenta como $default. */
+    public static function int(string $key, int $default = 0): int
+    {
+        $value = self::get($key);
+        return $value !== null && ctype_digit($value) ? (int) $value : $default;
+    }
+
     public static function flag(string $key): bool
     {
         return self::get($key) === 'true';

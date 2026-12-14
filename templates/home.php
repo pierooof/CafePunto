@@ -1,3 +1,6 @@
+<?php if (!empty($deleted)): ?>
+    <div class="flash flash-success" role="status">Tu cuenta y todos tus datos se han borrado.</div>
+<?php endif; ?>
 <section class="hero">
     <p class="eyebrow">Tarjeta de fidelización digital</p>
     <h1>Diez cafés, <em>uno</em> invita la casa.</h1>

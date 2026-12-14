@@ -6,12 +6,14 @@
  * @var string  $autocomplete current-password | new-password
  * @var ?string $fieldError   mensaje de error del campo (opcional)
  * @var ?string $hint         ayuda bajo el campo (opcional; si existe, exige 8+ caracteres)
+ * @var ?string $name         atributo name (por defecto "password")
+ * @var ?string $label        etiqueta (por defecto "Contraseña")
  */
 ?>
 <div class="field <?= !empty($fieldError) ? 'has-error' : '' ?>">
-    <label for="<?= e($id) ?>">Contraseña</label>
+    <label for="<?= e($id) ?>"><?= e($label ?? 'Contraseña') ?></label>
     <div class="pw">
-        <input type="password" id="<?= e($id) ?>" name="password" autocomplete="<?= e($autocomplete) ?>"
+        <input type="password" id="<?= e($id) ?>" name="<?= e($name ?? 'password') ?>" autocomplete="<?= e($autocomplete) ?>"
                autocapitalize="none" spellcheck="false" <?= !empty($hint) ? 'minlength="8"' : '' ?> required>
         <button type="button" class="pw-toggle" data-pw-toggle="<?= e($id) ?>" aria-pressed="false" aria-label="Mostrar contraseña" hidden>
             <svg class="i-show" width="22" height="22" aria-hidden="true"><use href="#i-eye"/></svg>

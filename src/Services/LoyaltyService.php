@@ -104,6 +104,40 @@ final class LoyaltyService
         return $age > self::UNDO_WINDOW_SECONDS ? 'Ya pasaron más de ' . intdiv(self::UNDO_WINDOW_SECONDS, 60) . ' minutos: no se puede deshacer.' : null;
     }
 
+    /**
+     * Reglas antifraude opcionales (desactivadas por defecto):
+     * STAMP_COOLDOWN_SECONDS entre dos sellos a un mismo cliente y STAMP_DAILY_CAP de sellos al día.
+     */
+    private function assertWithinLimits(int $customerId, int $amount, DateTimeImmutable $at): void
+    {
+        $cooldown = Config::int('STAMP_COOLDOWN_SECONDS');
+        $cap = Config::int('STAMP_DAILY_CAP');
+
+        if ($cooldown > 0) {
+            $stmt = $this->pdo->prepare(
+                "SELECT MAX(created_at) FROM stamp_log WHERE customer_id = ? AND type = 'stamp' AND voided_at IS NULL AND created_at <= ?"
+            );
+            $stmt->execute([$customerId, $at->format('Y-m-d H:i:s')]);
+            $last = $stmt->fetchColumn();
+            if ($last !== null && $last !== false) {
+                $left = $cooldown - ($at->getTimestamp() - (new DateTimeImmutable((string) $last, $at->getTimezone()))->getTimestamp());
+                if ($left > 0) {
+                    throw new LoyaltyException('Este cliente ya recibió un sello hace poco. Vuelve a intentarlo en ' . (int) ceil($left / 60) . ' min.');
+                }
+            }
+        }
+
+        if ($cap > 0) {
+            $stmt = $this->pdo->prepare(
+                "SELECT COALESCE(SUM(amount), 0) FROM stamp_log WHERE customer_id = ? AND type = 'stamp' AND voided_at IS NULL AND created_at >= ?"
+            );
+            $stmt->execute([$customerId, $at->setTime(0, 0)->format('Y-m-d H:i:s')]);
+            if ((int) $stmt->fetchColumn() + $amount > $cap) {
+                throw new LoyaltyException("Tope diario alcanzado: máximo $cap sellos al día por cliente.");
+            }
+        }
+    }
+
     /** Bloquea la fila del cliente y devuelve su saldo. */
     private function lockCustomer(int $customerId): int
     {
@@ -130,6 +164,10 @@ final class LoyaltyService
                     $this->pdo->commit();
                     return $current;
                 }
+            }
+
+            if ($type === 'stamp') {
+                $this->assertWithinLimits($customerId, $amount, $at ?? Config::now());
             }
 
             $balance = $type === 'stamp'

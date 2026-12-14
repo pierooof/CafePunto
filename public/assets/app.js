@@ -13,8 +13,18 @@ document.querySelectorAll('[data-pw-toggle]').forEach((btn) => {
 });
 
 // Formularios con data-confirm piden confirmación antes de enviarse.
-document.querySelectorAll('form[data-confirm]').forEach((form) => {
-    form.addEventListener('submit', (e) => {
-        if (!window.confirm(form.dataset.confirm)) e.preventDefault();
-    });
+document.addEventListener('submit', (e) => {
+    const form = e.target.closest?.('form[data-confirm]');
+    if (form && !window.confirm(form.dataset.confirm)) e.preventDefault();
+});
+
+// Service worker (tarjeta sin conexión). Al salir o borrar la cuenta se borra la copia guardada.
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+document.addEventListener('submit', async (e) => {
+    const form = e.target.closest?.('form[action="/logout"], form[action="/account/delete"]');
+    if (!form || e.defaultPrevented || !('caches' in window)) return;
+    e.preventDefault();
+    try { await caches.delete('cafepunto-card-v1'); } finally { form.submit(); }
 });

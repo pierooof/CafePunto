@@ -53,6 +53,71 @@ final class LoyaltyServiceTest extends DatabaseTestCase
         $this->assertCount(1, (new StampLog($this->pdo))->history($this->customer));
     }
 
+    protected function tearDown(): void
+    {
+        \App\Core\Config::set('STAMP_DAILY_CAP', null);
+        \App\Core\Config::set('STAMP_COOLDOWN_SECONDS', null);
+    }
+
+    public function testDailyCapAndCooldownAreOptionalAndEnforced(): void
+    {
+        $now = new DateTimeImmutable('2026-10-18 12:00:00');
+        $this->loyalty->addStamps($this->customer, $this->barista, 2, $now->modify('-1 minute'));
+        $this->loyalty->addStamps($this->customer, $this->barista, 2, $now); // sin reglas: pasa
+
+        \App\Core\Config::set('STAMP_DAILY_CAP', '5');
+        try {
+            $this->loyalty->addStamps($this->customer, $this->barista, 2, $now->modify('+1 hour'));
+            $this->fail('Debió aplicar el tope diario');
+        } catch (LoyaltyException $e) {
+            $this->assertStringContainsString('Tope diario', $e->getMessage());
+        }
+        $this->assertSame(5, $this->loyalty->addStamps($this->customer, $this->barista, 1, $now->modify('+1 hour')));
+        // Otro día vuelve a contar desde cero.
+        $this->assertSame(7, $this->loyalty->addStamps($this->customer, $this->barista, 2, $now->modify('+1 day')));
+
+        \App\Core\Config::set('STAMP_DAILY_CAP', null);
+        \App\Core\Config::set('STAMP_COOLDOWN_SECONDS', '600');
+        $this->expectException(LoyaltyException::class);
+        $this->loyalty->addStamps($this->customer, $this->barista, 1, $now->modify('+1 day +5 minutes'));
+    }
+
+    public function testMovementsListEveryoneOrOneBarista(): void
+    {
+        $other = $this->users->create('Otro', '600000009', 'x', 'barista');
+        $this->loyalty->addStamps($this->customer, $this->barista, 1);
+        $this->loyalty->addStamps($this->customer, $other, 2);
+
+        $log = new StampLog($this->pdo);
+        $this->assertCount(2, $log->movements(null, 10));
+        $mine = $log->movements($this->barista, 10);
+        $this->assertCount(1, $mine);
+        $this->assertSame('Cliente', $mine[0]['customer_name']);
+        $this->assertCount(1, $log->movements(null, 1, 1));
+    }
+
+    public function testPasswordResetQrRotationAndAccountDeletion(): void
+    {
+        $this->loyalty->addStamps($this->customer, $this->barista, 2);
+        $qr = $this->users->find($this->customer)['qr_token'];
+
+        $this->users->setPassword($this->customer, 'nuevo-hash', true);
+        $row = $this->users->find($this->customer);
+        $this->assertSame('nuevo-hash', $row['password_hash']);
+        $this->assertSame(1, (int) $row['must_change_password']);
+        $this->users->setPassword($this->customer, 'otro-hash');
+        $this->assertSame(0, (int) $this->users->find($this->customer)['must_change_password']);
+
+        $this->users->rotateQrToken($this->customer);
+        $this->assertNotSame($qr, $this->users->find($this->customer)['qr_token']);
+        $this->assertNull($this->users->findByToken($qr));
+
+        $this->assertFalse($this->users->deleteCustomer($this->barista), 'nunca borra baristas');
+        $this->assertTrue($this->users->deleteCustomer($this->customer));
+        $this->assertNull($this->users->find($this->customer));
+        $this->assertSame([], (new StampLog($this->pdo))->history($this->customer), 'el historial se borra en cascada');
+    }
+
     public function testUndoRestoresBalanceAndVoidsTheMovement(): void
     {
         $now = new DateTimeImmutable('2026-10-18 12:00:00');

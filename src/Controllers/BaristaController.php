@@ -13,6 +13,7 @@ use App\Core\Session;
 use App\Core\View;
 use App\Models\StampLog;
 use App\Models\UserRepository;
+use App\Services\LoginThrottle;
 use App\Services\LoyaltyException;
 use App\Services\LoyaltyService;
 use App\Services\StampRules;
@@ -115,6 +116,20 @@ final class BaristaController
         } catch (LoyaltyException $e) {
             Session::flash('error', $e->getMessage());
         }
+        return Response::redirect('/barista/customers/' . $customer['id']);
+    }
+
+    /** Contraseña olvidada: se genera una temporal que el barista dicta al cliente. */
+    public function resetPassword(Request $request, array $params): Response
+    {
+        $customer = $this->customer($params);
+        if ($customer === null) {
+            return View::error(404, 'Cliente no encontrado', 'No existe ningún cliente con ese identificador.');
+        }
+        $temp = Auth::temporaryPassword();
+        (new UserRepository(Database::connect()))->setPassword((int) $customer['id'], password_hash($temp, PASSWORD_DEFAULT), true);
+        (new LoginThrottle(Database::connect()))->clear($customer['phone']);
+        Session::flash('success', sprintf('Contraseña temporal de %s: %s. Díctasela al cliente; tendrá que cambiarla al entrar.', $customer['name'], $temp));
         return Response::redirect('/barista/customers/' . $customer['id']);
     }
 

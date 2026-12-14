@@ -21,6 +21,13 @@
         $hint = 'Mínimo 8 caracteres. Pulsa el ojo para comprobar lo que escribes.';
         require __DIR__ . '/../partials/password_field.php';
         ?>
+        <div class="field <?= isset($errors['accept']) ? 'has-error' : '' ?>">
+            <label class="check">
+                <input type="checkbox" name="accept" value="1" <?= !empty($old['accept']) ? 'checked' : '' ?> required>
+                <span>He leído la <a href="/privacidad">política de privacidad</a> y acepto que guarden mi nombre y teléfono para gestionar mi tarjeta.</span>
+            </label>
+            <?php if (isset($errors['accept'])): ?><small><?= e($errors['accept']) ?></small><?php endif; ?>
+        </div>
         <button class="btn btn-primary btn-block" type="submit">Crear mi tarjeta</button>
     </form>
 

@@ -2,11 +2,14 @@
 
 declare(strict_types=1);
 
+use App\Controllers\AccountController;
 use App\Controllers\AuthController;
 use App\Controllers\BaristaController;
 use App\Controllers\CustomerController;
 use App\Controllers\HealthController;
 use App\Controllers\IconController;
+use App\Controllers\MovementsController;
+use App\Controllers\PageController;
 use App\Controllers\TeamController;
 use App\Core\App;
 use App\Core\Request;
@@ -33,6 +36,14 @@ $router->get('/register', [AuthController::class, 'showRegister']);
 $router->post('/register', [AuthController::class, 'register']);
 $router->post('/logout', [AuthController::class, 'logout'], 'auth');
 
+$router->get('/privacidad', [PageController::class, 'privacy']);
+
+$router->get('/account', [AccountController::class, 'show'], 'auth');
+$router->post('/account/password', [AccountController::class, 'password'], 'auth');
+$router->get('/account/export', [AccountController::class, 'export'], 'customer');
+$router->post('/account/qr', [AccountController::class, 'rotateQr'], 'customer');
+$router->post('/account/delete', [AccountController::class, 'delete'], 'customer');
+
 $router->get('/card', [CustomerController::class, 'card'], 'customer');
 $router->get('/card/state', [CustomerController::class, 'state'], 'customer');
 $router->get('/c/{token}', [CustomerController::class, 'scan'], 'auth');
@@ -43,9 +54,14 @@ $router->get('/barista/customers/{id}', [BaristaController::class, 'show'], 'bar
 $router->post('/barista/customers/{id}/stamps', [BaristaController::class, 'stamp'], 'barista');
 $router->post('/barista/customers/{id}/redeem', [BaristaController::class, 'redeem'], 'barista');
 $router->post('/barista/customers/{id}/undo', [BaristaController::class, 'undo'], 'barista');
+$router->post('/barista/customers/{id}/password', [BaristaController::class, 'resetPassword'], 'barista');
+
+$router->get('/barista/movements', [MovementsController::class, 'index'], 'admin');
+$router->get('/barista/movements.csv', [MovementsController::class, 'csv'], 'admin');
 
 $router->get('/barista/team', [TeamController::class, 'index'], 'admin');
 $router->post('/barista/team', [TeamController::class, 'create'], 'admin');
 $router->post('/barista/team/{id}/delete', [TeamController::class, 'delete'], 'admin');
+$router->post('/barista/team/{id}/password', [TeamController::class, 'resetPassword'], 'admin');
 
 (new App($router))->handle(Request::fromGlobals())->send();

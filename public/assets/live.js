@@ -39,6 +39,27 @@
         document.addEventListener('visibilitychange', poll);
     }
 
+    // Sin conexión (tarjeta guardada por el service worker): aviso visible por CSS (.is-offline).
+    const syncOnline = () => document.documentElement.classList.toggle('is-offline', !navigator.onLine);
+    syncOnline();
+    addEventListener('online', syncOnline);
+    addEventListener('offline', syncOnline);
+
+    // Mientras se enseña el QR la pantalla no se apaga (se suelta a los 2 minutos).
+    if (main.querySelector('[data-live]') && 'wakeLock' in navigator) {
+        let lock = null;
+        const hold = async () => {
+            if (document.visibilityState !== 'visible' || lock) return;
+            try {
+                lock = await navigator.wakeLock.request('screen');
+                lock.addEventListener('release', () => { lock = null; });
+                setTimeout(() => lock?.release(), 120000);
+            } catch { /* sin permiso o sin batería: no pasa nada */ }
+        };
+        hold();
+        document.addEventListener('visibilitychange', hold);
+    }
+
     // --- Barista: envío de formularios en el sitio.
     document.addEventListener('submit', async (e) => {
         const form = e.target.closest?.('form[data-inplace]');

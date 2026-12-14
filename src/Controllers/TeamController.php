@@ -12,6 +12,7 @@ use App\Core\Response;
 use App\Core\Session;
 use App\Core\View;
 use App\Models\UserRepository;
+use App\Services\LoginThrottle;
 use PDOException;
 
 /** Gestión del equipo: solo los baristas con is_admin pueden entrar (ver App::authorize). */
@@ -72,6 +73,21 @@ final class TeamController
         } else {
             Session::flash('error', 'No se encontró ese barista.');
         }
+        return Response::redirect('/barista/team');
+    }
+
+    public function resetPassword(Request $request, array $params): Response
+    {
+        $users = new UserRepository(Database::connect());
+        $member = $users->find((int) $params['id']);
+        if ($member === null || $member['role'] !== 'barista' || (int) $member['id'] === (int) Auth::user()['id']) {
+            Session::flash('error', 'No se puede restablecer esa contraseña.');
+            return Response::redirect('/barista/team');
+        }
+        $temp = Auth::temporaryPassword();
+        $users->setPassword((int) $member['id'], password_hash($temp, PASSWORD_DEFAULT), true);
+        (new LoginThrottle(Database::connect()))->clear($member['phone']);
+        Session::flash('success', sprintf('Contraseña temporal de %s: %s. Compártela por un canal seguro; tendrá que cambiarla al entrar.', $member['name'], $temp));
         return Response::redirect('/barista/team');
     }
 

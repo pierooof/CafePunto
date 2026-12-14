@@ -48,6 +48,9 @@ Todas en formato móvil (390 px), que es el uso real detrás de la barra.
 - **Panel con estadísticas**: sellos de hoy, canjes del mes, nº de clientes y ranking de los clientes más fieles.
 - **Historial** completo de cada tarjeta (quién sumó cada sello y cuándo).
 - **Deshacer** el último movimiento durante 5 minutos (quien lo hizo o un administrador); queda anulado en el historial y no cuenta en las estadísticas.
+- **Movimientos** (administradores): auditoría de todos los sellos y canjes, filtrable por barista y exportable a CSV.
+- **Mi cuenta**: cambiar contraseña, descargar los datos, renovar el QR y borrar la cuenta; política de privacidad y consentimiento al registrarse. Si un cliente olvida la contraseña, el barista genera una temporal desde su ficha (y un administrador, la de un barista); hay que cambiarla al entrar.
+- **Sin conexión**: un service worker guarda la última tarjeta para enseñar el QR sin cobertura (se borra al cerrar sesión).
 - **Tarjeta en vivo**: el cliente ve caer el sello nuevo sin recargar, y el barista sella sin recargar la ficha.
 - **Equipo**: los baristas con permiso de administrador añaden y eliminan baristas desde el panel.
 - **Modo claro y oscuro** con un botón sol/luna animado; respeta el tema del sistema y recuerda tu elección.
@@ -96,7 +99,7 @@ El saldo vive en `users.stamps` y cada movimiento se registra en `stamp_log`, am
 - **Límite de intentos de login**: 5 fallos por IP y teléfono, 30 por teléfono desde cualquier IP o 20 por IP en 15 minutos bloquean el acceso (HTTP 429 con `Retry-After`) y ni siquiera se comprueba la contraseña. Un login correcto borra los fallos. La IP es la real del cliente (`CF-Connecting-IP`/`X-Forwarded-For`).
 - Token CSRF en todos los formularios POST.
 - Salida siempre escapada (`e()`), cabeceras seguras: CSP, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` y HSTS en producción.
-- Cookie de sesión `HttpOnly`, `SameSite=Lax` y `Secure` en producción; el id se regenera al iniciar sesión.
+- Sesiones guardadas en MySQL (sobreviven a los redespliegues). Cookie de sesión `HttpOnly`, `SameSite=Lax` y `Secure` en producción; el id se regenera al iniciar sesión.
 - La redirección tras el login solo admite rutas internas (sin redirecciones abiertas).
 - Las URLs absolutas (QR, redirecciones) se construyen desde `APP_URL`, nunca desde la cabecera `Host`.
 
@@ -150,6 +153,8 @@ Toda la configuración va por variables de entorno (ver [`.env.example`](.env.ex
 | `APP_ENV` | `development` o `production` (HTTPS forzado, cookies `Secure`, HSTS) | `production` |
 | `APP_URL` | URL pública sin barra final; base del QR y de las redirecciones. En producción debe ser `https://…` | `http://localhost:8000` (solo en desarrollo) |
 | `DEFAULT_COUNTRY_CODE` | Prefijo que se añade a los teléfonos escritos sin él (se guardan siempre en formato internacional, p. ej. `+34600123456`) | `+34` |
+| `STAMP_COOLDOWN_SECONDS` | Segundos mínimos entre dos sellos a un mismo cliente (antifraude; `0` = desactivado) | `0` |
+| `STAMP_DAILY_CAP` | Tope de sellos al día por cliente (`0` = sin tope) | `0` |
 | `APP_TIMEZONE` | Zona horaria para «sellos de hoy» y «canjes del mes» | `Europe/Madrid` |
 | `PORT` | Puerto de escucha (Railway lo inyecta) | `8080` en Docker |
 | `TRUSTED_PROXIES` | Nº de proxies de confianza delante de la app | `1` |
@@ -241,11 +246,9 @@ Además hay otro barista y once clientes con historial de los últimos meses par
 
 ## Mejoras futuras
 
-- Recuperación de contraseña.
-- Sesiones en base de datos para que sobrevivan a los redespliegues.
+- Recuperación de contraseña autónoma (por SMS o email).
 - Pase digital para Apple Wallet y Google Wallet (el `qr_token` ya sirve como contenido del pase).
 - Programa configurable por local (nº de sellos, recompensas), multi-sucursal.
 - Exportar movimientos a CSV.
-- Modo sin conexión (service worker) para la tarjeta.
 - Notificaciones al cliente («te falta 1 sello»).
-- Tests end-to-end del flujo completo.
+- Tests end-to-end del flujo completo en navegador, análisis estático (PHPStan) y autoalojar fuentes y jsQR.

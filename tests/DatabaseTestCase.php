@@ -26,7 +26,7 @@ abstract class DatabaseTestCase extends TestCase
         $s = Database::settings($url);
         $this->pdo = Database::open($s['dsn'], $s['user'], $s['password']);
         $this->pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
-        foreach (['stamp_log', 'login_attempts', 'users', 'schema_migrations'] as $table) {
+        foreach (['stamp_log', 'login_attempts', 'sessions', 'users', 'schema_migrations'] as $table) {
             $this->pdo->exec("DROP TABLE IF EXISTS $table");
         }
         $this->pdo->exec('SET FOREIGN_KEY_CHECKS = 1');

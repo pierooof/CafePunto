@@ -20,7 +20,7 @@ final class AuthController
     public function home(Request $request, array $params): Response
     {
         $user = Auth::user();
-        return $user !== null ? Response::redirect(Auth::home($user)) : View::page('home', ['title' => 'Tu tarjeta de sellos']);
+        return $user !== null ? Response::redirect(Auth::home($user)) : View::page('home', ['title' => 'Tu tarjeta de sellos', 'deleted' => ($request->query['cuenta'] ?? '') === 'borrada']);
     }
 
     public function showLogin(Request $request, array $params): Response
@@ -96,6 +96,9 @@ final class AuthController
         if (mb_strlen($password) < 8 || strlen($password) > 72) {
             $errors['password'] = 'La contraseña debe tener entre 8 y 72 caracteres.';
         }
+        if ($request->input('accept') !== '1') {
+            $errors['accept'] = 'Acepta la política de privacidad para crear tu cuenta.';
+        }
 
         if ($errors === []) {
             try {
@@ -111,7 +114,7 @@ final class AuthController
             return View::page('auth/register', [
                 'title' => 'Crear cuenta',
                 'errors' => $errors,
-                'old' => ['name' => $name, 'phone' => $request->input('phone')],
+                'old' => ['name' => $name, 'phone' => $request->input('phone'), 'accept' => $request->input('accept') === '1'],
             ], 422);
         }
 

@@ -51,6 +51,27 @@ final class UserRepository
         return (int) $this->pdo->lastInsertId();
     }
 
+    /** Cambia la contraseña; $mustChange obliga a elegir otra en el siguiente acceso (contraseña temporal). */
+    public function setPassword(int $id, string $passwordHash, bool $mustChange = false): void
+    {
+        $this->pdo->prepare('UPDATE users SET password_hash = ?, must_change_password = ? WHERE id = ?')
+            ->execute([$passwordHash, (int) $mustChange, $id]);
+    }
+
+    /** Genera un QR nuevo; el anterior deja de valer. */
+    public function rotateQrToken(int $id): void
+    {
+        $this->pdo->prepare('UPDATE users SET qr_token = ? WHERE id = ?')->execute([bin2hex(random_bytes(16)), $id]);
+    }
+
+    /** Borra la cuenta de un cliente y, por la clave foránea, todo su historial. */
+    public function deleteCustomer(int $id): bool
+    {
+        $stmt = $this->pdo->prepare("DELETE FROM users WHERE id = ? AND role = 'customer'");
+        $stmt->execute([$id]);
+        return $stmt->rowCount() === 1;
+    }
+
     /** @return list<array<string, mixed>> */
     public function baristas(): array
     {

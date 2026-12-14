@@ -44,3 +44,12 @@ $action = '/barista/customers/' . (int) $customer['id'];
 </section>
 
 <?php require __DIR__ . '/../partials/history.php'; ?>
+
+<section class="card">
+    <h2>Cuenta del cliente</h2>
+    <p class="muted">¿Ha olvidado la contraseña? Genera una temporal y díctasela: tendrá que cambiarla al entrar.</p>
+    <form method="post" action="<?= e($action) ?>/password" data-confirm="¿Generar una contraseña temporal para <?= e($customer['name']) ?>? La actual dejará de valer.">
+        <?= csrf_field() ?>
+        <button class="btn btn-outline btn-sm" type="submit">Restablecer contraseña</button>
+    </form>
+</section>

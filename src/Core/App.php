@@ -15,13 +15,15 @@ final class App
 
     public function handle(Request $request): Response
     {
+        // Identificador de la petición: sale en la cabecera X-Request-Id y en el log de errores.
+        $requestId = bin2hex(random_bytes(4));
         try {
             $response = $this->dispatch($request);
         } catch (Throwable $e) {
-            error_log(sprintf('[cafepunto] %s: %s en %s:%d', $e::class, $e->getMessage(), $e->getFile(), $e->getLine()));
+            error_log(sprintf('[cafepunto] req=%s %s %s: %s: %s en %s:%d', $requestId, $request->method, $request->path, $e::class, $e->getMessage(), $e->getFile(), $e->getLine()));
             $response = View::error(500, 'Algo ha salido mal', 'Ha ocurrido un error inesperado. Inténtalo de nuevo en unos minutos.');
         }
-        return $response->withHeaders(self::securityHeaders($request));
+        return $response->withHeaders(self::securityHeaders($request) + ['X-Request-Id' => $requestId]);
     }
 
     private function dispatch(Request $request): Response
@@ -67,6 +69,12 @@ final class App
             }
             Session::flash('info', 'Inicia sesión para continuar.');
             return Response::redirect('/login');
+        }
+
+        // Con contraseña temporal solo se puede cambiarla (o salir).
+        if ((int) ($user['must_change_password'] ?? 0) === 1 && !in_array($request->path, ['/account', '/account/password', '/logout'], true)) {
+            Session::flash('info', 'Elige una contraseña nueva para continuar.');
+            return Response::redirect('/account');
         }
 
         // 'admin' = barista con permiso para gestionar el equipo.

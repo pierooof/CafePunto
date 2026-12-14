@@ -47,6 +47,17 @@ final class Auth
         self::$user = null;
     }
 
+    /** Contraseña temporal legible (sin 0/O/1/l) para dictarla en la barra. */
+    public static function temporaryPassword(int $length = 10): string
+    {
+        $alphabet = 'abcdefghjkmnpqrstuvwxyz23456789';
+        $out = '';
+        for ($i = 0; $i < $length; $i++) {
+            $out .= $alphabet[random_int(0, strlen($alphabet) - 1)];
+        }
+        return $out;
+    }
+
     /** Página de inicio según el rol. @param array<string, mixed> $user */
     public static function home(array $user): string
     {

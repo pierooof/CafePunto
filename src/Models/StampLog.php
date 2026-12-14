@@ -27,6 +27,22 @@ final class StampLog
         return $stmt->fetchAll();
     }
 
+    /**
+     * Todos los movimientos (del barista indicado o de todos), del más reciente al más antiguo.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function movements(?int $staffId, int $limit, int $offset = 0): array
+    {
+        $sql = 'SELECT l.id, l.type, l.amount, l.created_at, l.voided_at, c.id AS customer_id, c.name AS customer_name, s.name AS staff_name
+                FROM stamp_log l JOIN users c ON c.id = l.customer_id LEFT JOIN users s ON s.id = l.staff_id'
+            . ($staffId === null ? '' : ' WHERE l.staff_id = ?')
+            . " ORDER BY l.id DESC LIMIT $limit OFFSET $offset";
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute($staffId === null ? [] : [$staffId]);
+        return $stmt->fetchAll();
+    }
+
     /** Sellos entregados desde $since. */
     public function stampsSince(DateTimeImmutable $since): int
     {
