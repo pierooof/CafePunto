@@ -62,6 +62,8 @@ final class CoreTest extends TestCase
         $this->assertNull($router->match('POST', '/barista/customers/42'));
         $this->assertNull($router->match('GET', '/barista/customers/42/extra'));
         $this->assertNotNull($router->match('POST', '/barista/customers/7/stamps'));
+        $this->assertNotNull($router->match('HEAD', '/barista/customers/42'));
+        $this->assertNull($router->match('HEAD', '/barista/customers/7/stamps'));
     }
 
     public function testQrIsGeneratedAsSvgDataUri(): void

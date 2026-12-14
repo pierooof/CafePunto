@@ -76,7 +76,7 @@ final class BaristaController
 
         try {
             $amount = (int) $request->input('amount');
-            $balance = (new LoyaltyService(Database::connect()))->addStamps((int) $customer['id'], (int) Auth::user()['id'], $amount);
+            $balance = (new LoyaltyService(Database::connect()))->addStamps((int) $customer['id'], (int) Auth::user()['id'], $amount, null, $this->requestId($request));
             Session::flash('success', sprintf('%s lleva %d de %d sellos.', $customer['name'], $balance, StampRules::GOAL));
         } catch (LoyaltyException $e) {
             Session::flash('error', $e->getMessage());
@@ -92,12 +92,19 @@ final class BaristaController
         }
 
         try {
-            (new LoyaltyService(Database::connect()))->redeem((int) $customer['id'], (int) Auth::user()['id']);
+            (new LoyaltyService(Database::connect()))->redeem((int) $customer['id'], (int) Auth::user()['id'], null, $this->requestId($request));
             Session::flash('success', 'Bebida gratis canjeada. ¡Que la disfrute!');
         } catch (LoyaltyException $e) {
             Session::flash('error', $e->getMessage());
         }
         return Response::redirect('/barista/customers/' . $customer['id']);
+    }
+
+    /** Token del formulario contra dobles envíos; null si falta o no tiene el formato esperado. */
+    private function requestId(Request $request): ?string
+    {
+        $id = $request->input('request_id');
+        return preg_match('/^[a-f0-9]{32}$/', $id) === 1 ? $id : null;
     }
 
     /** @param array<string, string> $params @return array<string, mixed>|null */

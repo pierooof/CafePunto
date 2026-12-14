@@ -11,17 +11,17 @@
 <section class="steps">
     <article class="card">
         <span class="step-n">1</span>
-        <h3>Regístrate</h3>
+        <h2>Regístrate</h2>
         <p class="muted">Solo con tu nombre y teléfono. Tu tarjeta y tu QR personal se crean al instante.</p>
     </article>
     <article class="card">
         <span class="step-n">2</span>
-        <h3>Suma sellos</h3>
+        <h2>Suma sellos</h2>
         <p class="muted">El barista escanea tu QR o te busca por teléfono y te sella en un toque.</p>
     </article>
     <article class="card">
         <span class="step-n">3</span>
-        <h3>Canjea</h3>
+        <h2>Canjea</h2>
         <p class="muted">Con diez sellos, tu próxima bebida va por la casa. Todo queda en tu historial.</p>
     </article>
 </section>

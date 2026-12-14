@@ -19,6 +19,7 @@ $action = '/barista/customers/' . (int) $customer['id'];
     <?php if ($missing <= 0): ?>
         <form method="post" action="<?= e($action) ?>/redeem" class="actions-bar">
             <?= csrf_field() ?>
+            <input type="hidden" name="request_id" value="<?= e(bin2hex(random_bytes(16))) ?>">
             <button class="btn btn-prize btn-block btn-lg" type="submit">
                 <svg width="24" height="24" aria-hidden="true"><use href="#i-cup"/></svg> Canjear bebida gratis
             </button>
@@ -26,6 +27,7 @@ $action = '/barista/customers/' . (int) $customer['id'];
     <?php else: ?>
         <form method="post" action="<?= e($action) ?>/stamps" class="actions-bar stamp-buttons">
             <?= csrf_field() ?>
+            <input type="hidden" name="request_id" value="<?= e(bin2hex(random_bytes(16))) ?>">
             <?php foreach ([1, 2, 3] as $n): ?>
                 <button class="btn <?= $n === 1 ? 'btn-primary' : 'btn-outline' ?> btn-lg" type="submit" name="amount" value="<?= $n ?>" <?= $n > $missing ? 'disabled' : '' ?>>+<?= $n ?></button>
             <?php endforeach; ?>

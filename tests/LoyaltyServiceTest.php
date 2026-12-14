@@ -43,6 +43,16 @@ final class LoyaltyServiceTest extends DatabaseTestCase
         $this->assertSame('Barista', $history[0]['staff_name']);
     }
 
+    public function testRepeatedRequestIdIsIgnored(): void
+    {
+        $id = str_repeat('a', 32);
+        $this->assertSame(2, $this->loyalty->addStamps($this->customer, $this->barista, 2, null, $id));
+        $this->assertSame(2, $this->loyalty->addStamps($this->customer, $this->barista, 2, null, $id));
+
+        $this->assertSame(2, (int) $this->users->find($this->customer)['stamps']);
+        $this->assertCount(1, (new StampLog($this->pdo))->history($this->customer));
+    }
+
     public function testCannotExceedGoalAndFailedAddLeavesNoTrace(): void
     {
         $this->loyalty->addStamps($this->customer, $this->barista, 9);

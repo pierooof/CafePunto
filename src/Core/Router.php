@@ -37,6 +37,8 @@ final class Router
     /** @return array{handler: array{class-string, string}, role: ?string, params: array<string, string>}|null */
     public function match(string $method, string $path): ?array
     {
+        // HEAD (monitores de uptime) se resuelve como GET; el servidor descarta el cuerpo.
+        $method = $method === 'HEAD' ? 'GET' : $method;
         foreach ($this->routes as $route) {
             if ($route['method'] === $method && preg_match($route['regex'], $path, $m) === 1) {
                 $params = array_filter($m, 'is_string', ARRAY_FILTER_USE_KEY);

@@ -20,18 +20,23 @@ final class LoyaltyService
     {
     }
 
-    /** @return int nuevo saldo de sellos */
-    public function addStamps(int $customerId, int $staffId, int $amount, ?DateTimeImmutable $at = null): int
+    /**
+     * Con $requestId (token único del formulario) un doble envío no suma dos veces:
+     * el segundo se ignora y devuelve el saldo actual.
+     *
+     * @return int nuevo saldo de sellos
+     */
+    public function addStamps(int $customerId, int $staffId, int $amount, ?DateTimeImmutable $at = null, ?string $requestId = null): int
     {
-        return $this->apply($customerId, $staffId, 'stamp', $amount, $at);
+        return $this->apply($customerId, $staffId, 'stamp', $amount, $at, $requestId);
     }
 
-    public function redeem(int $customerId, int $staffId, ?DateTimeImmutable $at = null): void
+    public function redeem(int $customerId, int $staffId, ?DateTimeImmutable $at = null, ?string $requestId = null): void
     {
-        $this->apply($customerId, $staffId, 'redeem', StampRules::GOAL, $at);
+        $this->apply($customerId, $staffId, 'redeem', StampRules::GOAL, $at, $requestId);
     }
 
-    private function apply(int $customerId, int $staffId, string $type, int $amount, ?DateTimeImmutable $at): int
+    private function apply(int $customerId, int $staffId, string $type, int $amount, ?DateTimeImmutable $at, ?string $requestId = null): int
     {
         $this->pdo->beginTransaction();
         try {
@@ -42,14 +47,24 @@ final class LoyaltyService
                 throw new LoyaltyException('Cliente no encontrado.');
             }
 
+            // Con el cliente bloqueado, esta comprobación no tiene carreras.
+            if ($requestId !== null) {
+                $dup = $this->pdo->prepare('SELECT 1 FROM stamp_log WHERE request_id = ?');
+                $dup->execute([$requestId]);
+                if ($dup->fetchColumn() !== false) {
+                    $this->pdo->commit();
+                    return (int) $current;
+                }
+            }
+
             $balance = $type === 'stamp'
                 ? StampRules::add((int) $current, $amount)
                 : StampRules::redeem((int) $current);
 
             $this->pdo->prepare('UPDATE users SET stamps = ? WHERE id = ?')->execute([$balance, $customerId]);
             $this->pdo->prepare(
-                'INSERT INTO stamp_log (customer_id, staff_id, type, amount, created_at) VALUES (?, ?, ?, ?, ?)'
-            )->execute([$customerId, $staffId, $type, $amount, ($at ?? Config::now())->format('Y-m-d H:i:s')]);
+                'INSERT INTO stamp_log (customer_id, staff_id, type, amount, request_id, created_at) VALUES (?, ?, ?, ?, ?, ?)'
+            )->execute([$customerId, $staffId, $type, $amount, $requestId, ($at ?? Config::now())->format('Y-m-d H:i:s')]);
 
             $this->pdo->commit();
             return $balance;

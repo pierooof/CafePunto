@@ -15,6 +15,12 @@ $flash = Session::pullFlash();
     <script src="<?= e(asset('theme.js')) ?>"></script>
     <title><?= e($title ?? 'CaféPunto') ?> · CaféPunto</title>
     <meta name="description" content="Tarjeta de fidelización digital para cafeterías: suma sellos y canjea tu bebida gratis.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="CaféPunto">
+    <meta property="og:locale" content="es_ES">
+    <meta property="og:title" content="<?= e($title ?? 'CaféPunto') ?> · CaféPunto">
+    <meta property="og:description" content="Tarjeta de fidelización digital para cafeterías: suma sellos y canjea tu bebida gratis.">
+    <meta name="twitter:card" content="summary">
     <link rel="manifest" href="/manifest.json">
     <link rel="icon" href="/favicon.ico?v=2" sizes="48x48">
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon-32-v2.png">
@@ -30,6 +36,7 @@ $flash = Session::pullFlash();
     <link rel="stylesheet" href="<?= e(asset('app.css')) ?>">
 </head>
 <body>
+<a class="skip" href="#main">Saltar al contenido</a>
 <svg class="sprite" aria-hidden="true" focusable="false">
     <symbol id="i-bean" viewBox="0 0 24 24">
         <ellipse cx="12" cy="12" rx="6.5" ry="10" transform="rotate(28 12 12)" fill="currentColor"/>
@@ -84,7 +91,7 @@ $flash = Session::pullFlash();
     </div>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="main" tabindex="-1">
     <?php foreach ($flash as $f): ?>
         <div class="flash flash-<?= e($f['type']) ?>" role="status"><?= e($f['message']) ?></div>
     <?php endforeach; ?>
