@@ -65,9 +65,11 @@
         const form = e.target.closest?.('form[data-inplace]');
         if (!form || e.defaultPrevented) return;
         e.preventDefault();
+        // El FormData se arma antes de deshabilitar: un botón deshabilitado no envía su valor (amount).
+        const body = new FormData(form, e.submitter);
         form.querySelectorAll('button').forEach((b) => { b.disabled = true; });
         try {
-            const res = await fetch(form.action, { method: 'POST', body: new FormData(form, e.submitter) });
+            const res = await fetch(form.action, { method: 'POST', body });
             // Si nos mandan a otra parte (p. ej. sesión caducada) o falla, se muestra tal cual.
             if (!res.ok || !new URL(res.url).pathname.startsWith('/barista/customers/')) return location.assign(res.ok ? res.url : location.href);
             await swap(res);
