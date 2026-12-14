@@ -9,7 +9,7 @@
             <li>
                 <div class="team-info">
                     <strong><?= e($member['name']) ?></strong>
-                    <span class="team-meta"><?= e($member['phone']) ?></span>
+                    <span class="team-meta"><?= e(phone_fmt($member['phone'])) ?></span>
                 </div>
                 <div class="team-tags">
                     <?php if ((int) $member['is_admin'] === 1): ?><span class="badge">Admin</span><?php endif; ?>

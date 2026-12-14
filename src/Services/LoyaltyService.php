@@ -36,16 +36,91 @@ final class LoyaltyService
         $this->apply($customerId, $staffId, 'redeem', StampRules::GOAL, $at, $requestId);
     }
 
+    /** Ventana en la que se puede deshacer el último movimiento. */
+    public const UNDO_WINDOW_SECONDS = 300;
+
+    /** Último movimiento no anulado del cliente, si este barista puede deshacerlo ahora. @return array<string, mixed>|null */
+    public function undoable(int $customerId, int $staffId, bool $isAdmin, ?DateTimeImmutable $now = null): ?array
+    {
+        $row = $this->lastActive($customerId);
+        return $row !== null && $this->undoError($row, $staffId, $isAdmin, $now ?? Config::now()) === null ? $row : null;
+    }
+
+    /**
+     * Anula el último movimiento (queda en el historial como anulado) y devuelve el saldo resultante.
+     * Solo quien lo hizo, o un administrador, y dentro de UNDO_WINDOW_SECONDS.
+     *
+     * @return int nuevo saldo de sellos
+     */
+    public function undo(int $customerId, int $staffId, bool $isAdmin, ?DateTimeImmutable $now = null): int
+    {
+        $now ??= Config::now();
+        $this->pdo->beginTransaction();
+        try {
+            $current = $this->lockCustomer($customerId);
+            $row = $this->lastActive($customerId);
+            if ($row === null) {
+                throw new LoyaltyException('No hay ningún movimiento que deshacer.');
+            }
+            $error = $this->undoError($row, $staffId, $isAdmin, $now);
+            if ($error !== null) {
+                throw new LoyaltyException($error);
+            }
+
+            $balance = $row['type'] === 'stamp' ? $current - (int) $row['amount'] : $current + (int) $row['amount'];
+            if ($balance < 0 || $balance > StampRules::GOAL) {
+                throw new LoyaltyException('Ese movimiento ya no se puede deshacer.');
+            }
+
+            $this->pdo->prepare('UPDATE users SET stamps = ? WHERE id = ?')->execute([$balance, $customerId]);
+            $this->pdo->prepare('UPDATE stamp_log SET voided_at = ?, voided_by = ? WHERE id = ?')
+                ->execute([$now->format('Y-m-d H:i:s'), $staffId, $row['id']]);
+
+            $this->pdo->commit();
+            return $balance;
+        } catch (Throwable $e) {
+            $this->pdo->rollBack();
+            throw $e;
+        }
+    }
+
+    /** @return array<string, mixed>|null */
+    private function lastActive(int $customerId): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT id, staff_id, type, amount, created_at FROM stamp_log WHERE customer_id = ? AND voided_at IS NULL ORDER BY id DESC LIMIT 1'
+        );
+        $stmt->execute([$customerId]);
+        return $stmt->fetch() ?: null;
+    }
+
+    /** @param array<string, mixed> $row */
+    private function undoError(array $row, int $staffId, bool $isAdmin, DateTimeImmutable $now): ?string
+    {
+        if (!$isAdmin && (int) $row['staff_id'] !== $staffId) {
+            return 'Solo quien lo hizo o un administrador puede deshacerlo.';
+        }
+        $age = $now->getTimestamp() - (new DateTimeImmutable((string) $row['created_at'], $now->getTimezone()))->getTimestamp();
+        return $age > self::UNDO_WINDOW_SECONDS ? 'Ya pasaron más de ' . intdiv(self::UNDO_WINDOW_SECONDS, 60) . ' minutos: no se puede deshacer.' : null;
+    }
+
+    /** Bloquea la fila del cliente y devuelve su saldo. */
+    private function lockCustomer(int $customerId): int
+    {
+        $stmt = $this->pdo->prepare("SELECT stamps FROM users WHERE id = ? AND role = 'customer' FOR UPDATE");
+        $stmt->execute([$customerId]);
+        $current = $stmt->fetchColumn();
+        if ($current === false) {
+            throw new LoyaltyException('Cliente no encontrado.');
+        }
+        return (int) $current;
+    }
+
     private function apply(int $customerId, int $staffId, string $type, int $amount, ?DateTimeImmutable $at, ?string $requestId = null): int
     {
         $this->pdo->beginTransaction();
         try {
-            $stmt = $this->pdo->prepare("SELECT stamps FROM users WHERE id = ? AND role = 'customer' FOR UPDATE");
-            $stmt->execute([$customerId]);
-            $current = $stmt->fetchColumn();
-            if ($current === false) {
-                throw new LoyaltyException('Cliente no encontrado.');
-            }
+            $current = $this->lockCustomer($customerId);
 
             // Con el cliente bloqueado, esta comprobación no tiene carreras.
             if ($requestId !== null) {
@@ -53,13 +128,13 @@ final class LoyaltyService
                 $dup->execute([$requestId]);
                 if ($dup->fetchColumn() !== false) {
                     $this->pdo->commit();
-                    return (int) $current;
+                    return $current;
                 }
             }
 
             $balance = $type === 'stamp'
-                ? StampRules::add((int) $current, $amount)
-                : StampRules::redeem((int) $current);
+                ? StampRules::add($current, $amount)
+                : StampRules::redeem($current);
 
             $this->pdo->prepare('UPDATE users SET stamps = ? WHERE id = ?')->execute([$balance, $customerId]);
             $this->pdo->prepare(

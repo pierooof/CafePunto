@@ -6,7 +6,7 @@
     <?php else: ?>
         <ul class="log">
             <?php foreach ($history as $row): ?>
-                <li class="log-row log-<?= e($row['type']) ?>">
+                <li class="log-row log-<?= e($row['type']) ?><?= $row['voided_at'] ? ' log-void' : '' ?>">
                     <span class="log-dot" aria-hidden="true"></span>
                     <div>
                         <strong>
@@ -14,7 +14,7 @@
                                 ? 'Bebida gratis canjeada'
                                 : '+' . e($row['amount']) . ($row['amount'] == 1 ? ' sello' : ' sellos') ?>
                         </strong>
-                        <small><?= e(date_es($row['created_at'])) ?><?= $row['staff_name'] ? ' · ' . e($row['staff_name']) : '' ?></small>
+                        <small><?= e(date_es($row['created_at'])) ?><?= $row['staff_name'] ? ' · ' . e($row['staff_name']) : '' ?><?= $row['voided_at'] ? ' · anulado' : '' ?></small>
                     </div>
                 </li>
             <?php endforeach; ?>

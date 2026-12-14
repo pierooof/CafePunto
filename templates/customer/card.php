@@ -2,7 +2,7 @@
 $count = (int) $customer['stamps'];
 $missing = $goal - $count;
 ?>
-<section class="card ticket">
+<section class="card ticket" data-live="<?= e($version) ?>">
     <div class="ticket-head">
         <div>
             <p class="eyebrow">Tarjeta de</p>
@@ -26,7 +26,7 @@ $missing = $goal - $count;
     <h2>Tu código QR</h2>
     <p class="muted">Enséñalo en la barra para que el barista te sume sellos.</p>
     <img class="qr" src="<?= e($qr) ?>" width="220" height="220" alt="Código QR personal de <?= e($customer['name']) ?>">
-    <p class="phone"><?= e($customer['phone']) ?></p>
+    <p class="phone"><?= e(phone_fmt($customer['phone'])) ?></p>
 </section>
 
 <?php require __DIR__ . '/../partials/history.php'; ?>

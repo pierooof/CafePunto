@@ -16,7 +16,7 @@
                 <li>
                     <a href="/barista/customers/<?= e($row['id']) ?>">
                         <span class="rank-name"><?= e($row['name']) ?></span>
-                        <span class="rank-meta"><?= e($row['phone']) ?> · <?= e($row['stamps']) ?>/10</span>
+                        <span class="rank-meta"><?= e(phone_fmt($row['phone'])) ?> · <?= e($row['stamps']) ?>/10</span>
                     </a>
                 </li>
             <?php endforeach; ?>

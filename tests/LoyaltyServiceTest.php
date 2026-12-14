@@ -53,6 +53,69 @@ final class LoyaltyServiceTest extends DatabaseTestCase
         $this->assertCount(1, (new StampLog($this->pdo))->history($this->customer));
     }
 
+    public function testUndoRestoresBalanceAndVoidsTheMovement(): void
+    {
+        $now = new DateTimeImmutable('2026-10-18 12:00:00');
+        $this->loyalty->addStamps($this->customer, $this->barista, 2, $now->modify('-1 hour'));
+        $this->loyalty->addStamps($this->customer, $this->barista, 3, $now->modify('-1 minute'));
+
+        $this->assertSame(3, $this->loyalty->undoable($this->customer, $this->barista, false, $now)['amount'] ?? null);
+        $this->assertSame(2, $this->loyalty->undo($this->customer, $this->barista, false, $now));
+        $this->assertSame(2, (int) $this->users->find($this->customer)['stamps']);
+
+        $log = new StampLog($this->pdo);
+        $this->assertSame(2, $log->stampsSince($now->modify('-1 day')));
+        $history = $log->history($this->customer);
+        $this->assertNotNull($history[0]['voided_at']);
+        $this->assertNull($history[1]['voided_at']);
+    }
+
+    public function testUndoIsLimitedByWindowAndAuthor(): void
+    {
+        $other = $this->users->create('Otro barista', '600000009', 'x', 'barista');
+        $now = new DateTimeImmutable('2026-10-18 12:00:00');
+        $this->loyalty->addStamps($this->customer, $this->barista, 1, $now->modify('-10 minutes'));
+
+        $this->assertNull($this->loyalty->undoable($this->customer, $this->barista, false, $now), 'fuera de ventana');
+        $this->assertNull($this->loyalty->undoable($this->customer, $other, true, $now), 'ni un admin, fuera de ventana');
+
+        $this->loyalty->addStamps($this->customer, $this->barista, 1, $now->modify('-1 minute'));
+        $this->assertNull($this->loyalty->undoable($this->customer, $other, false, $now), 'otro barista');
+        $this->assertNotNull($this->loyalty->undoable($this->customer, $other, true, $now), 'un admin sí');
+
+        $this->expectException(LoyaltyException::class);
+        $this->loyalty->undo($this->customer, $other, false, $now);
+    }
+
+    public function testUndoRedeemGivesTheCardBack(): void
+    {
+        $this->loyalty->addStamps($this->customer, $this->barista, 10);
+        $this->loyalty->redeem($this->customer, $this->barista);
+        $this->assertSame(10, $this->loyalty->undo($this->customer, $this->barista, false));
+
+        $top = (new StampLog($this->pdo))->topCustomers(5);
+        $this->assertSame(0, (int) $top[0]['redeems']);
+    }
+
+    public function testPhonesAreCanonicalWhenStoredAndLookedUp(): void
+    {
+        $id = $this->users->create('Ana', '655 444 333', 'x', 'customer');
+        $this->assertSame('+34655444333', $this->users->find($id)['phone']);
+        $this->assertSame($id, (int) $this->users->findByPhone('+34 655444333')['id']);
+        $this->assertSame($id, (int) $this->users->findByPhone('655444333')['id']);
+    }
+
+    public function testStampLogVersionChangesWithEveryMovement(): void
+    {
+        $log = new StampLog($this->pdo);
+        $v0 = $log->version($this->customer);
+        $this->loyalty->addStamps($this->customer, $this->barista, 1);
+        $v1 = $log->version($this->customer);
+        $this->loyalty->undo($this->customer, $this->barista, false);
+        $this->assertNotSame($v0, $v1);
+        $this->assertNotSame($v1, $log->version($this->customer));
+    }
+
     public function testCannotExceedGoalAndFailedAddLeavesNoTrace(): void
     {
         $this->loyalty->addStamps($this->customer, $this->barista, 9);

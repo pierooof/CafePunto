@@ -273,6 +273,12 @@ input:focus { border-color: var(--caramel); outline: none; }
 .stamp.is-on { background: var(--caramel); border: 2px solid var(--caramel-dark); color: var(--bean); transform: rotate(-6deg); }
 .stamp.is-on:nth-child(even) { transform: rotate(5deg); }
 .stamp.is-on .stamp-n { color: var(--on-caramel); }
+/* El sello nuevo cae sobre la tarjeta (live.js). */
+.stamp.is-new { animation: stamp-in .32s cubic-bezier(.2, .9, .2, 1); }
+@keyframes stamp-in {
+    from { transform: scale(1.9) rotate(-18deg); opacity: 0; }
+    55% { opacity: 1; }
+}
 .stamp.is-prize { border: 2px solid var(--mocha); color: var(--mocha); }
 .stamp.is-prize.is-on { background: var(--leaf); border-color: #3a5c36; color: #fff; }
 
@@ -292,6 +298,9 @@ input:focus { border-color: var(--caramel); outline: none; }
 .log-dot { width: 12px; height: 12px; margin-top: .4rem; border-radius: 50%; background: var(--caramel); flex-shrink: 0; }
 .log-redeem .log-dot { background: var(--leaf); box-shadow: 0 0 0 4px var(--leaf-soft); }
 .log strong { display: block; }
+.log-void strong { text-decoration: line-through; color: var(--espresso-soft); }
+.log-void .log-dot { background: var(--latte); box-shadow: none; }
+.undo { margin: .75rem 0 0; }
 .log small { color: var(--espresso-soft); }
 
 /* ---- Panel del barista --------------------------------------------------- */

@@ -27,7 +27,21 @@ final class CustomerController
             'goal' => StampRules::GOAL,
             'qr' => QrService::svgDataUri(Url::to('/c/' . $user['qr_token'])),
             'history' => (new StampLog(Database::connect()))->history((int) $user['id']),
+            'version' => $this->version($user),
+            'scripts' => ['live.js'],
         ]);
+    }
+
+    /** La tarjeta abierta lo consulta cada pocos segundos para saber si hay novedades. */
+    public function state(Request $request, array $params): Response
+    {
+        return Response::json(['version' => $this->version(Auth::user())]);
+    }
+
+    /** @param array<string, mixed> $user */
+    private function version(array $user): string
+    {
+        return $user['stamps'] . ':' . (new StampLog(Database::connect()))->version((int) $user['id']);
     }
 
     /**

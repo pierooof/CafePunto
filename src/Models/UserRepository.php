@@ -25,7 +25,7 @@ final class UserRepository
     /** @return array<string, mixed>|null */
     public function findByPhone(string $phone): ?array
     {
-        return $this->one('SELECT * FROM users WHERE phone = ?', [$phone]);
+        return $this->one('SELECT * FROM users WHERE phone = ?', [Phone::normalize($phone) ?? $phone]);
     }
 
     /** @return array<string, mixed>|null */
@@ -41,7 +41,7 @@ final class UserRepository
         );
         $stmt->execute([
             $name,
-            $phone,
+            Phone::normalize($phone) ?? $phone,
             $passwordHash,
             $role,
             (int) $isAdmin,

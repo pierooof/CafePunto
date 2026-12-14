@@ -34,6 +34,7 @@ $router->post('/register', [AuthController::class, 'register']);
 $router->post('/logout', [AuthController::class, 'logout'], 'auth');
 
 $router->get('/card', [CustomerController::class, 'card'], 'customer');
+$router->get('/card/state', [CustomerController::class, 'state'], 'customer');
 $router->get('/c/{token}', [CustomerController::class, 'scan'], 'auth');
 
 $router->get('/barista', [BaristaController::class, 'dashboard'], 'barista');
@@ -41,6 +42,7 @@ $router->get('/barista/search', [BaristaController::class, 'search'], 'barista')
 $router->get('/barista/customers/{id}', [BaristaController::class, 'show'], 'barista');
 $router->post('/barista/customers/{id}/stamps', [BaristaController::class, 'stamp'], 'barista');
 $router->post('/barista/customers/{id}/redeem', [BaristaController::class, 'redeem'], 'barista');
+$router->post('/barista/customers/{id}/undo', [BaristaController::class, 'undo'], 'barista');
 
 $router->get('/barista/team', [TeamController::class, 'index'], 'admin');
 $router->post('/barista/team', [TeamController::class, 'create'], 'admin');

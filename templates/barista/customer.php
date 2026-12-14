@@ -8,7 +8,7 @@ $action = '/barista/customers/' . (int) $customer['id'];
 <section class="card ticket">
     <div class="ticket-head">
         <div>
-            <p class="eyebrow"><?= e($customer['phone']) ?></p>
+            <p class="eyebrow"><?= e(phone_fmt($customer['phone'])) ?></p>
             <h1><?= e($customer['name']) ?></h1>
         </div>
         <span class="counter"><b><?= e($count) ?></b>/<?= e($goal) ?></span>
@@ -17,7 +17,7 @@ $action = '/barista/customers/' . (int) $customer['id'];
     <?php require __DIR__ . '/../partials/stamps.php'; ?>
 
     <?php if ($missing <= 0): ?>
-        <form method="post" action="<?= e($action) ?>/redeem" class="actions-bar">
+        <form method="post" action="<?= e($action) ?>/redeem" class="actions-bar" data-inplace>
             <?= csrf_field() ?>
             <input type="hidden" name="request_id" value="<?= e(bin2hex(random_bytes(16))) ?>">
             <button class="btn btn-prize btn-block btn-lg" type="submit">
@@ -25,7 +25,7 @@ $action = '/barista/customers/' . (int) $customer['id'];
             </button>
         </form>
     <?php else: ?>
-        <form method="post" action="<?= e($action) ?>/stamps" class="actions-bar stamp-buttons">
+        <form method="post" action="<?= e($action) ?>/stamps" class="actions-bar stamp-buttons" data-inplace>
             <?= csrf_field() ?>
             <input type="hidden" name="request_id" value="<?= e(bin2hex(random_bytes(16))) ?>">
             <?php foreach ([1, 2, 3] as $n): ?>
@@ -33,6 +33,13 @@ $action = '/barista/customers/' . (int) $customer['id'];
             <?php endforeach; ?>
         </form>
         <p class="ticket-msg">Faltan <strong><?= e($missing) ?></strong> <?= $missing === 1 ? 'sello' : 'sellos' ?> para la bebida gratis.</p>
+    <?php endif; ?>
+
+    <?php if ($undo): ?>
+        <form method="post" action="<?= e($action) ?>/undo" class="undo" data-inplace>
+            <?= csrf_field() ?>
+            <button class="btn btn-outline btn-sm btn-block" type="submit">Deshacer <?= $undo['type'] === 'redeem' ? 'el canje' : '+' . e($undo['amount']) ?></button>
+        </form>
     <?php endif; ?>
 </section>
 

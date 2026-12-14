@@ -27,7 +27,7 @@ final class BaristaController
 
         return View::page('barista/dashboard', [
             'title' => 'Panel',
-            'isAdmin' => (int) Auth::user()['is_admin'] === 1,
+            'isAdmin' => $this->isAdmin(),
             'scripts' => ['scan.js'],
             'stampsToday' => $log->stampsSince($now->setTime(0, 0)),
             'redeemsMonth' => $log->redeemsSince($now->modify('first day of this month')->setTime(0, 0)),
@@ -64,6 +64,8 @@ final class BaristaController
             'customer' => $customer,
             'goal' => StampRules::GOAL,
             'history' => (new StampLog(Database::connect()))->history((int) $customer['id']),
+            'undo' => (new LoyaltyService(Database::connect()))->undoable((int) $customer['id'], (int) Auth::user()['id'], $this->isAdmin()),
+            'scripts' => ['live.js'],
         ]);
     }
 
@@ -98,6 +100,27 @@ final class BaristaController
             Session::flash('error', $e->getMessage());
         }
         return Response::redirect('/barista/customers/' . $customer['id']);
+    }
+
+    public function undo(Request $request, array $params): Response
+    {
+        $customer = $this->customer($params);
+        if ($customer === null) {
+            return View::error(404, 'Cliente no encontrado', 'No existe ningún cliente con ese identificador.');
+        }
+
+        try {
+            $balance = (new LoyaltyService(Database::connect()))->undo((int) $customer['id'], (int) Auth::user()['id'], $this->isAdmin());
+            Session::flash('success', sprintf('Movimiento deshecho: %s vuelve a %d de %d sellos.', $customer['name'], $balance, StampRules::GOAL));
+        } catch (LoyaltyException $e) {
+            Session::flash('error', $e->getMessage());
+        }
+        return Response::redirect('/barista/customers/' . $customer['id']);
+    }
+
+    private function isAdmin(): bool
+    {
+        return (int) Auth::user()['is_admin'] === 1;
     }
 
     /** Token del formulario contra dobles envíos; null si falta o no tiene el formato esperado. */

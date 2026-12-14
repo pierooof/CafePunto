@@ -18,7 +18,7 @@ final class StampLog
     public function history(int $customerId, int $limit = 30): array
     {
         $stmt = $this->pdo->prepare(
-            "SELECT l.type, l.amount, l.created_at, s.name AS staff_name
+            "SELECT l.type, l.amount, l.created_at, l.voided_at, s.name AS staff_name
              FROM stamp_log l LEFT JOIN users s ON s.id = l.staff_id
              WHERE l.customer_id = ?
              ORDER BY l.created_at DESC, l.id DESC LIMIT $limit"
@@ -31,7 +31,7 @@ final class StampLog
     public function stampsSince(DateTimeImmutable $since): int
     {
         return (int) $this->scalar(
-            "SELECT COALESCE(SUM(amount), 0) FROM stamp_log WHERE type = 'stamp' AND created_at >= ?",
+            "SELECT COALESCE(SUM(amount), 0) FROM stamp_log WHERE type = 'stamp' AND voided_at IS NULL AND created_at >= ?",
             [$since->format('Y-m-d H:i:s')]
         );
     }
@@ -40,7 +40,7 @@ final class StampLog
     public function redeemsSince(DateTimeImmutable $since): int
     {
         return (int) $this->scalar(
-            "SELECT COUNT(*) FROM stamp_log WHERE type = 'redeem' AND created_at >= ?",
+            "SELECT COUNT(*) FROM stamp_log WHERE type = 'redeem' AND voided_at IS NULL AND created_at >= ?",
             [$since->format('Y-m-d H:i:s')]
         );
     }
@@ -61,12 +61,20 @@ final class StampLog
             "SELECT u.id, u.name,
                     COALESCE(SUM(CASE WHEN l.type = 'stamp' THEN l.amount END), 0) AS total_stamps,
                     COALESCE(SUM(l.type = 'redeem'), 0) AS redeems
-             FROM users u JOIN stamp_log l ON l.customer_id = u.id
+             FROM users u JOIN stamp_log l ON l.customer_id = u.id AND l.voided_at IS NULL
              WHERE u.role = 'customer'
              GROUP BY u.id, u.name
              ORDER BY total_stamps DESC, u.name
              LIMIT $limit"
         )->fetchAll();
+    }
+
+    /** Cambia cuando el cliente recibe, canjea o se le anula un movimiento (la tarjeta en vivo lo compara). */
+    public function version(int $customerId): string
+    {
+        $stmt = $this->pdo->prepare('SELECT COALESCE(MAX(id), 0), COALESCE(SUM(voided_at IS NOT NULL), 0) FROM stamp_log WHERE customer_id = ?');
+        $stmt->execute([$customerId]);
+        return implode('.', $stmt->fetch(PDO::FETCH_NUM));
     }
 
     /** @param list<mixed> $params */

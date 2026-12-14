@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Core\Config;
 use App\Core\Csrf;
 
 /** Escapa para HTML. Úsalo en TODA salida de datos en las plantillas. */
@@ -21,6 +22,17 @@ function asset(string $file): string
 {
     $mtime = @filemtime(dirname(__DIR__) . '/public/assets/' . $file) ?: 0;
     return '/assets/' . $file . '?v=' . $mtime;
+}
+
+/** "+34600123456" -> "600 123 456" (los números de otro país se muestran tal cual). */
+function phone_fmt(string $phone): string
+{
+    $code = Config::defaultCountryCode();
+    if (!str_starts_with($phone, $code)) {
+        return $phone;
+    }
+    $national = substr($phone, strlen($code));
+    return preg_match('/^\d{9}$/', $national) === 1 ? trim(chunk_split($national, 3, ' ')) : $phone;
 }
 
 /** "2026-10-18 17:05:00" -> "18 oct 2026, 17:05" */

@@ -69,6 +69,15 @@ final class AuthController
 
     public function register(Request $request, array $params): Response
     {
+        $throttle = new LoginThrottle(Database::connect());
+        $wait = $throttle->registrationRetryAfter($request->ip());
+        if ($wait > 0) {
+            $minutes = (int) ceil($wait / 60);
+            return View::error(429, 'Demasiados registros', 'Se han creado muchas cuentas desde esta conexión. Vuelve a intentarlo en ' . $minutes . ($minutes === 1 ? ' minuto.' : ' minutos.'))
+                ->withHeaders(['Retry-After' => (string) $wait]);
+        }
+        $throttle->recordRegistration($request->ip());
+
         $name = preg_replace('/\s+/', ' ', $request->input('name')) ?? '';
         $phone = Phone::normalize($request->input('phone'));
         $password = (string) ($request->post['password'] ?? '');

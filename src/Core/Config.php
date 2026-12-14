@@ -77,6 +77,13 @@ final class Config
         return max(0, (int) self::get('TRUSTED_PROXIES', '1'));
     }
 
+    /** Prefijo internacional que se añade a los teléfonos sin él, p. ej. "+34". */
+    public static function defaultCountryCode(): string
+    {
+        $code = self::get('DEFAULT_COUNTRY_CODE', '+34');
+        return preg_match('/^\+\d{1,3}$/', $code) === 1 ? $code : '+34';
+    }
+
     public static function timezone(): string
     {
         return self::get('APP_TIMEZONE', 'Europe/Madrid');

@@ -16,8 +16,10 @@ final class CoreTest extends TestCase
     public static function phones(): array
     {
         return [
-            'con espacios' => ['612 345 678', '612345678'],
-            'con guiones y paréntesis' => ['(612)-345-678', '612345678'],
+            'con espacios' => ['612 345 678', '+34612345678'],
+            'con guiones y paréntesis' => ['(612)-345-678', '+34612345678'],
+            'ya internacional' => ['+34 612 345 678', '+34612345678'],
+            'otro país' => ['+44 7700 900123', '+447700900123'],
             'prefijo internacional' => ['0034 612 345 678', '+34612345678'],
             'con más' => ['+34 612345678', '+34612345678'],
             'demasiado corto' => ['12345', null],
